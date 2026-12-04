@@ -108,7 +108,7 @@ img{max-width:100%;display:block}
 .vinyl-disc{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.30),rgba(255,255,255,0) 42%),repeating-radial-gradient(circle,#171717 0 3px,#222 3px 6px)}
 .vinyl.playing .vinyl-disc{animation:spin 3.5s linear infinite}
 .vinyl-dot{position:absolute;top:15px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(245,197,66,.9);z-index:2}
-.vinyl-label{width:86px;height:86px;border-radius:50%;background:var(--gold);display:grid;place-items:center;text-align:center;color:#231600;font-weight:900;line-height:1;padding:10px;font-size:13px}
+.vinyl-label{width:86px;height:86px;border-radius:50%;background:var(--gold);background-size:cover;background-position:center;display:grid;place-items:center;text-align:center;color:#231600;font-weight:900;line-height:1;padding:10px;font-size:13px}
 .note{position:absolute;font-size:22px;color:rgba(255,255,255,.85);pointer-events:none;animation:noteRise 4.5s ease-in infinite;opacity:0}
 .note.n1{left:12%;bottom:18%;animation-delay:0s}
 .note.n2{right:14%;bottom:26%;animation-delay:1.5s;font-size:17px}
@@ -148,7 +148,7 @@ img{max-width:100%;display:block}
 .track:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--pi-light)}
 .track:active{transform:scale(.99)}
 .track.playing{outline:2px solid var(--pi);outline-offset:1px;background:linear-gradient(var(--card),var(--card)) padding-box}
-.cover{width:64px;height:64px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;position:relative;overflow:hidden;transition:transform .3s var(--ease)}
+.cover{width:64px;height:64px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;position:relative;overflow:hidden;transition:transform .3s var(--ease);background-size:cover;background-position:center}
 .track:hover .cover{transform:scale(1.06) rotate(-2deg)}
 .cover::after{content:"";position:absolute;top:0;left:-90%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);transition:left .5s var(--ease)}
 .track:hover .cover::after{left:130%}
@@ -212,7 +212,7 @@ code{font-family:ui-monospace,monospace;font-size:12px;background:var(--card2);b
 .player-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
 @media(max-width:700px){.player-inner{grid-template-columns:minmax(0,1fr) auto}.player-right{display:none}.player{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}.now{gap:8px}.now-cover{width:40px;height:40px}.bars{display:none}.controls{gap:6px}.ctrl{width:38px;height:38px;font-size:14px}.ctrl.main{width:46px;height:46px;font-size:17px}.now b{font-size:13px}.now span{font-size:11px}}
 .now{display:flex;gap:10px;align-items:center;min-width:0}
-.now-cover{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:900;flex-shrink:0;transition:background .3s,transform .3s var(--ease)}
+.now-cover{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:900;flex-shrink:0;transition:background .3s,transform .3s var(--ease);background-size:cover;background-position:center}
 .now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .now span{font-size:12px;color:#cbbde6}
 .controls{display:flex;align-items:center;gap:8px}
@@ -302,7 +302,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
     <div class="hero-visual">
       <span class="note n1">♪</span><span class="note n2">♫</span><span class="note n3">♪</span>
       <div style="text-align:center">
-        <div class="vinyl-wrap"><div class="vinyl" id="vinyl"><div class="vinyl-disc"><span class="vinyl-dot"></span><div class="vinyl-label">NYX<br/>TUNES<br/><span style="font-size:18px">π</span></div></div></div></div>
+        <div class="vinyl-wrap"><div class="vinyl" id="vinyl"><div class="vinyl-disc"><span class="vinyl-dot"></span><div class="vinyl-label" id="vinylLabel">NYX<br/>TUNES<br/><span style="font-size:18px">π</span></div></div></div></div>
         <p style="color:#d9cdec;font-size:13px;margin:14px 0 2px" id="heroNow">Ready to play</p>
         <p style="color:#fff;font-weight:800;margin:0" id="heroTitle">Pick a track below</p>
       </div>
@@ -453,16 +453,16 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
 
 <script>
 var tracks=[
-  {id:1,rank:1,title:"Balla Con Me",artist:"NyxRune",genre:"Afro House",dur:203,src:"tracks/balla-con-me.wav",premium:false,color:"#be185d",plays:"1,073 plays",note:"#1 minggu terakhir"},
-  {id:2,rank:2,title:"Velvet Hour",artist:"NyxRune",genre:"Electronic",dur:253,src:"tracks/velvet-hour.wav",premium:true,color:"#612b8d",plays:"686 plays/minggu",note:"Ex #1 • Amplify Active"},
-  {id:3,rank:3,title:"Moroz i Zvezdy",artist:"NyxRune",genre:"AI Pop",dur:187,premium:false,color:"#1d4ed8",plays:"Top 10",note:"Baru • Winter Slavic"},
-  {id:4,rank:4,title:"Zimniy Svet",artist:"NyxRune",genre:"Winter",dur:235,src:"tracks/zimniy-svet.wav",premium:false,color:"#0f766e",plays:"Top 10",note:"Baru • Naik cepat"},
-  {id:5,rank:5,title:"Yaad Fiyah",artist:"NyxRune",genre:"Afro House",dur:242,src:"tracks/yaad-fiyah.wav",premium:true,color:"#b45309",plays:"Top 10",note:"Baru • Masuk Top 10"},
-  {id:6,rank:6,title:"Svalbard",artist:"NyxRune",genre:"Winter",dur:216,premium:false,color:"#334155",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:7,rank:7,title:"Till",artist:"NyxRune",genre:"Electronic",dur:201,premium:false,color:"#7c2d12",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:8,rank:8,title:"Fuego en Sevilla",artist:"NyxRune",genre:"World Fusion",dur:230,src:"tracks/fuego-en-sevilla.wav",premium:true,color:"#92400e",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:9,rank:9,title:"Hanoi After Dark",artist:"NyxRune",genre:"Electronic",dur:181,src:"tracks/hanoi-after-dark.wav",premium:false,color:"#365314",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:10,rank:10,title:"Pull Me Into the Night",artist:"NyxRune",genre:"Electronic",dur:232,premium:true,color:"#6d28d9",plays:"Top 10",note:"Top 10 • 30 hari"}
+  {id:1,rank:1,title:"Balla Con Me",cover:"covers/balla-con-me.jpg",artist:"NyxRune",genre:"Afro House",dur:203,src:"tracks/balla-con-me.wav",premium:false,color:"#be185d",plays:"1,073 plays",note:"#1 minggu terakhir"},
+  {id:2,rank:2,title:"Velvet Hour",cover:"covers/velvet-hour.jpg",artist:"NyxRune",genre:"Electronic",dur:253,src:"tracks/velvet-hour.wav",premium:true,color:"#612b8d",plays:"686 plays/minggu",note:"Ex #1 • Amplify Active"},
+  {id:3,rank:3,title:"Moroz i Zvezdy",cover:"covers/moroz-i-zvezdy.jpg",artist:"NyxRune",genre:"AI Pop",dur:187,premium:false,color:"#1d4ed8",plays:"Top 10",note:"Baru • Winter Slavic"},
+  {id:4,rank:4,title:"Zimniy Svet",cover:"covers/zimniy-svet.jpg",artist:"NyxRune",genre:"Winter",dur:235,src:"tracks/zimniy-svet.wav",premium:false,color:"#0f766e",plays:"Top 10",note:"Baru • Naik cepat"},
+  {id:5,rank:5,title:"Yaad Fiyah",cover:"covers/yaad-fiyah.jpg",artist:"NyxRune",genre:"Afro House",dur:242,src:"tracks/yaad-fiyah.wav",premium:true,color:"#b45309",plays:"Top 10",note:"Baru • Masuk Top 10"},
+  {id:6,rank:6,title:"Svalbard",cover:"covers/svalbard-nights.jpg",artist:"NyxRune",genre:"Winter",dur:216,premium:false,color:"#334155",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:7,rank:7,title:"Till",cover:"covers/till-the-neon-fades.jpg",artist:"NyxRune",genre:"Electronic",dur:201,premium:false,color:"#7c2d12",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:8,rank:8,title:"Fuego en Sevilla",cover:"covers/fuego-en-sevilla.jpg",artist:"NyxRune",genre:"World Fusion",dur:230,src:"tracks/fuego-en-sevilla.wav",premium:true,color:"#92400e",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:9,rank:9,title:"Hanoi After Dark",cover:"covers/hanoi-after-dark.jpg",artist:"NyxRune",genre:"Electronic",dur:181,src:"tracks/hanoi-after-dark.wav",premium:false,color:"#365314",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:10,rank:10,title:"Pull Me Into the Night",cover:"covers/pull-me-into-the-night.jpg",artist:"NyxRune",genre:"Electronic",dur:232,premium:true,color:"#6d28d9",plays:"Top 10",note:"Top 10 • 30 hari"}
 ];
 var state={current:-1,playing:false,elapsed:0,timer:null,premium:false,loggedIn:false,genre:"all",plan:"monthly",amount:1};
 var audio=new Audio(); audio.preload="metadata";
@@ -547,7 +547,7 @@ function renderTracks(){
     var idx=tracks.indexOf(t); var locked=t.premium&&!state.premium;
     var btn=document.createElement('button'); btn.className="track"+(state.current===idx?" playing":"");
     btn.style.animationDelay=(fi*0.06)+'s';
-    btn.innerHTML='<span class="cover" style="background:'+t.color+'"><span style="font-size:11px;position:absolute;top:5px;left:7px;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:999px">#'+t.rank+'</span>'+t.title.charAt(0)+'<small>'+t.plays+'</small></span>'+
+    btn.innerHTML='<span class="cover" style="background-image:url('+t.cover+')"><span style="font-size:11px;position:absolute;top:5px;left:7px;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:999px;color:#fff">#'+t.rank+'</span></span>'+
       '<span class="track-info"><b>#'+t.rank+' '+t.title+'</b><span>'+t.artist+' • '+fmt(t.dur)+' • '+(t.note||'')+'</span><span class="meta"><span class="tag">'+t.genre+'</span><span class="tag">' + (t.src ? "WAV Live" : "WAV planned") + '</span>'+(t.premium?'<span class="tag premium">Premium</span>':'<span class="tag free">Free</span>')+'</span></span>'+
       (locked?'<span class="lock" title="Premium locked">🔒</span>':'<span class="play-ind">'+(state.current===idx&&state.playing?"❚❚":"▶")+'</span>');
     btn.onclick=function(){ playTrack(idx); };
@@ -568,7 +568,8 @@ function syncProgress(){ var t=tracks[state.current]; if(!t) return; document.ge
 function syncPlayer(){
   var t=tracks[state.current]; if(!t) return;
   document.getElementById('nowTitle').textContent=t.title; document.getElementById('nowArtist').textContent=t.artist+" • "+t.genre;
-  var c=document.getElementById('nowCover'); c.style.background=t.color; c.textContent=t.title.charAt(0); c.style.transform='scale(1.08)'; setTimeout(function(){c.style.transform='scale(1)'},220);
+  var c=document.getElementById('nowCover'); c.style.backgroundImage='url('+t.cover+')'; c.textContent=''; c.style.transform='scale(1.08)'; setTimeout(function(){c.style.transform='scale(1)'},220);
+  var vl=document.getElementById('vinylLabel'); if(vl){ vl.style.backgroundImage='url('+t.cover+')'; vl.textContent=''; }
   document.getElementById('heroNow').textContent=state.playing?"Now playing":"Paused";
   document.getElementById('heroTitle').textContent=t.title+" — "+t.artist;
   document.getElementById('playBtn').textContent=state.playing?"❚❚":"▶";
