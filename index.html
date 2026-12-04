@@ -407,7 +407,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
 <div class="player" role="region" aria-label="Music player">
   <div class="player-inner">
     <div class="now">
-      <div class="now-cover" id="nowCover" style="background:#612b8d">N♪</div>
+      <div class="now-cover" id="nowCover" style="padding:0;overflow:hidden"><img id="nowCoverImg" src="covers/balla-con-me.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:10px"></div>
       <div style="min-width:0"><b id="nowTitle">No track selected</b><span id="nowArtist">Tap a track to start streaming</span></div>
       <div class="bars paused" id="eqBars"><i></i><i></i><i></i><i></i></div>
     </div>
@@ -568,7 +568,7 @@ function syncProgress(){ var t=tracks[state.current]; if(!t) return; document.ge
 function syncPlayer(){
   var t=tracks[state.current]; if(!t) return;
   document.getElementById('nowTitle').textContent=t.title; document.getElementById('nowArtist').textContent=t.artist+" • "+t.genre;
-  var c=document.getElementById('nowCover'); c.style.backgroundImage='url('+t.cover+')'; c.textContent=''; c.style.transform='scale(1.08)'; setTimeout(function(){c.style.transform='scale(1)'},220);
+  var c=document.getElementById('nowCover'); var ci=document.getElementById('nowCoverImg'); if(ci){ ci.src=t.cover; } c.style.transform='scale(1.08)'; setTimeout(function(){c.style.transform='scale(1)'},220);
   var vd=document.getElementById('vinylDisc'); if(vd){ vd.style.backgroundImage='url('+t.cover+')'; }
   document.getElementById('heroNow').textContent=state.playing?"Now playing":"Paused";
   document.getElementById('heroTitle').textContent=t.title+" — "+t.artist;
