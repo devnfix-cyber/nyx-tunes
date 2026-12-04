@@ -337,7 +337,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
     </div>
     <div class="tracks" id="trackList"></div>
     <p id="emptyState" style="display:none;color:var(--muted);text-align:center;padding:20px">No tracks match your search. Try another keyword.</p>
-    <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">Status audio: <b>WAV planned — preview simulation until master files are added.</b> Format tujuan WAV 44.1 kHz / 16-bit lossless (±30 MB per lagu 3 menit), bukan MP3. File master WAV nanti ditaruh di folder <code>tracks/</code> lalu player diganti memutar file <code>.wav</code> asli di Pi Browser. Angka plays yang tampil hanya yang terverifikasi: #1 Balla Con Me 1.073 plays minggu terakhir, #2 Velvet Hour 686 plays/minggu; peringkat #3–#10 mengikuti urutan Top 10 yang sudah diumumkan tanpa angka plays tambahan.</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">Status audio: <b>6 lagu WAV Live, 4 lagu WAV planned.</b> 6 lagu pertama sudah memutar file WAV asli dari folder tracks/. 4 lagu sisanya masih simulasi sampai file WAV full-nya ada. Format tujuan WAV 44.1 kHz / 16-bit lossless (±30 MB per lagu 3 menit), bukan MP3. File master WAV nanti ditaruh di folder <code>tracks/</code> lalu player diganti memutar file <code>.wav</code> asli di Pi Browser. Angka plays yang tampil hanya yang terverifikasi: #1 Balla Con Me 1.073 plays minggu terakhir, #2 Velvet Hour 686 plays/minggu; peringkat #3–#10 mengikuti urutan Top 10 yang sudah diumumkan tanpa angka plays tambahan.</p>
   </section>
 
   <!-- PREMIUM + PAYMENT -->
@@ -453,18 +453,25 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
 
 <script>
 var tracks=[
-  {id:1,rank:1,title:"Balla Con Me",artist:"NyxRune",genre:"Afro House",dur:248,premium:false,color:"#be185d",plays:"1,073 plays",note:"#1 minggu terakhir"},
-  {id:2,rank:2,title:"Velvet Hour",artist:"NyxRune",genre:"Electronic",dur:214,premium:true,color:"#612b8d",plays:"686 plays/minggu",note:"Ex #1 • Amplify Active"},
+  {id:1,rank:1,title:"Balla Con Me",artist:"NyxRune",genre:"Afro House",dur:203,src:"tracks/balla-con-me.wav",premium:false,color:"#be185d",plays:"1,073 plays",note:"#1 minggu terakhir"},
+  {id:2,rank:2,title:"Velvet Hour",artist:"NyxRune",genre:"Electronic",dur:253,src:"tracks/velvet-hour.wav",premium:true,color:"#612b8d",plays:"686 plays/minggu",note:"Ex #1 • Amplify Active"},
   {id:3,rank:3,title:"Moroz i Zvezdy",artist:"NyxRune",genre:"AI Pop",dur:187,premium:false,color:"#1d4ed8",plays:"Top 10",note:"Baru • Winter Slavic"},
-  {id:4,rank:4,title:"Zimniy Svet",artist:"NyxRune",genre:"Winter",dur:198,premium:false,color:"#0f766e",plays:"Top 10",note:"Baru • Naik cepat"},
-  {id:5,rank:5,title:"Yaad Fiyah",artist:"NyxRune",genre:"Afro House",dur:205,premium:true,color:"#b45309",plays:"Top 10",note:"Baru • Masuk Top 10"},
+  {id:4,rank:4,title:"Zimniy Svet",artist:"NyxRune",genre:"Winter",dur:235,src:"tracks/zimniy-svet.wav",premium:false,color:"#0f766e",plays:"Top 10",note:"Baru • Naik cepat"},
+  {id:5,rank:5,title:"Yaad Fiyah",artist:"NyxRune",genre:"Afro House",dur:242,src:"tracks/yaad-fiyah.wav",premium:true,color:"#b45309",plays:"Top 10",note:"Baru • Masuk Top 10"},
   {id:6,rank:6,title:"Svalbard",artist:"NyxRune",genre:"Winter",dur:216,premium:false,color:"#334155",plays:"Top 10",note:"Top 10 • 30 hari"},
   {id:7,rank:7,title:"Till",artist:"NyxRune",genre:"Electronic",dur:201,premium:false,color:"#7c2d12",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:8,rank:8,title:"Fuego en Sevilla",artist:"NyxRune",genre:"World Fusion",dur:209,premium:true,color:"#92400e",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:9,rank:9,title:"Hanoi After Dark",artist:"NyxRune",genre:"Electronic",dur:223,premium:false,color:"#365314",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:8,rank:8,title:"Fuego en Sevilla",artist:"NyxRune",genre:"World Fusion",dur:230,src:"tracks/fuego-en-sevilla.wav",premium:true,color:"#92400e",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:9,rank:9,title:"Hanoi After Dark",artist:"NyxRune",genre:"Electronic",dur:181,src:"tracks/hanoi-after-dark.wav",premium:false,color:"#365314",plays:"Top 10",note:"Top 10 • 30 hari"},
   {id:10,rank:10,title:"Pull Me Into the Night",artist:"NyxRune",genre:"Electronic",dur:232,premium:true,color:"#6d28d9",plays:"Top 10",note:"Top 10 • 30 hari"}
 ];
 var state={current:-1,playing:false,elapsed:0,timer:null,premium:false,loggedIn:false,genre:"all",plan:"monthly",amount:1};
+var audio=new Audio(); audio.preload="metadata";
+audio.addEventListener("timeupdate",function(){ if(state.current>=0 && tracks[state.current].src){ state.elapsed=audio.currentTime; syncProgress(); }});
+audio.addEventListener("loadedmetadata",function(){ if(state.current>=0 && tracks[state.current].src && audio.duration){ tracks[state.current].dur=Math.round(audio.duration); syncProgress(); }});
+audio.addEventListener("ended",function(){ nextTrack(); });
+audio.addEventListener("error",function(){ showToast("WAV gagal dimuat, coba lagi atau cek koneksi."); state.playing=false; syncPlayer(); renderTracks(); });
+function stopAudio(){ try{ audio.pause(); }catch(e){} audio.removeAttribute("src"); audio.load(); clearInterval(state.timer); }
+
 var piAvailable=false;
 
 function fmt(s){var m=Math.floor(s/60),sec=Math.floor(s%60);return m+":"+(sec<10?"0":"")+sec}
@@ -541,7 +548,7 @@ function renderTracks(){
     var btn=document.createElement('button'); btn.className="track"+(state.current===idx?" playing":"");
     btn.style.animationDelay=(fi*0.06)+'s';
     btn.innerHTML='<span class="cover" style="background:'+t.color+'"><span style="font-size:11px;position:absolute;top:5px;left:7px;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:999px">#'+t.rank+'</span>'+t.title.charAt(0)+'<small>'+t.plays+'</small></span>'+
-      '<span class="track-info"><b>#'+t.rank+' '+t.title+'</b><span>'+t.artist+' • '+fmt(t.dur)+' • '+(t.note||'')+'</span><span class="meta"><span class="tag">'+t.genre+'</span><span class="tag">WAV planned</span>'+(t.premium?'<span class="tag premium">Premium</span>':'<span class="tag free">Free</span>')+'</span></span>'+
+      '<span class="track-info"><b>#'+t.rank+' '+t.title+'</b><span>'+t.artist+' • '+fmt(t.dur)+' • '+(t.note||'')+'</span><span class="meta"><span class="tag">'+t.genre+'</span><span class="tag">' + (t.src ? "WAV Live" : "WAV planned") + '</span>'+(t.premium?'<span class="tag premium">Premium</span>':'<span class="tag free">Free</span>')+'</span></span>'+
       (locked?'<span class="lock" title="Premium locked">🔒</span>':'<span class="play-ind">'+(state.current===idx&&state.playing?"❚❚":"▶")+'</span>');
     btn.onclick=function(){ playTrack(idx); };
     list.appendChild(btn);
@@ -552,7 +559,9 @@ function playTrack(idx){
   var t=tracks[idx];
   if(t.premium&&!state.premium){ openPayModal(); showToast("“"+t.title+"” is Premium — pay with Pi to unlock."); log("→ Blocked Premium track: "+t.title,"gold"); return; }
   if(state.current===idx){ togglePlay(); return; }
-  state.current=idx; state.elapsed=0; state.playing=true; startTimer(); syncPlayer(); renderTracks();
+  state.current=idx; state.elapsed=0; state.playing=true; stopAudio();
+  if(t.src){ audio.src=t.src; audio.play().catch(function(e){ showToast("Tap Play lagi untuk memutar WAV."); state.playing=false; syncPlayer(); renderTracks(); }); } else { startTimer(); }
+  syncPlayer(); renderTracks();
 }
 function startTimer(){ clearInterval(state.timer); state.timer=setInterval(function(){ if(!state.playing) return; state.elapsed++; var t=tracks[state.current]; if(t&&state.elapsed>=t.dur){ nextTrack(); return; } syncProgress(); },1000); }
 function syncProgress(){ var t=tracks[state.current]; if(!t) return; document.getElementById('progressFill').style.width=(state.elapsed/t.dur*100)+"%"; document.getElementById('curTime').textContent=fmt(state.elapsed); document.getElementById('durTime').textContent=fmt(t.dur); }
@@ -568,11 +577,11 @@ function syncPlayer(){
   var hw=document.getElementById('heroWave'); if(hw) hw.classList.toggle('paused',!state.playing);
   syncProgress();
 }
-function togglePlay(){ if(state.current===-1){ playTrack(0); return; } state.playing=!state.playing; syncPlayer(); renderTracks(); }
+function togglePlay(){ if(state.current===-1){ playTrack(0); return; } state.playing=!state.playing; var t=tracks[state.current]; if(t&&t.src){ if(state.playing){ audio.play().catch(function(){}); } else { audio.pause(); } } syncPlayer(); renderTracks(); }
 function nextTrack(){ var n=state.current+1; if(n>=tracks.length) n=0;
-  var tries=0; while(tracks[n].premium&&!state.premium&&tries<tracks.length){ n=(n+1)%tracks.length; tries++; } state.current=n; state.elapsed=0; state.playing=true; startTimer(); syncPlayer(); renderTracks(); }
-function prevTrack(){ var n=state.current-1; if(n<0) n=tracks.length-1; state.current=n; state.elapsed=0; state.playing=true; startTimer(); syncPlayer(); renderTracks(); }
-function seek(e){ var t=tracks[state.current]; if(!t) return; var r=e.currentTarget.getBoundingClientRect(); var pct=(e.clientX-r.left)/r.width; state.elapsed=Math.floor(t.dur*Math.max(0,Math.min(1,pct))); syncProgress(); }
+  var tries=0; while(tracks[n].premium&&!state.premium&&tries<tracks.length){ n=(n+1)%tracks.length; tries++; } stopAudio(); state.current=n; state.elapsed=0; state.playing=true; var t=tracks[n]; if(t.src){ audio.src=t.src; audio.play().catch(function(){}); } else { startTimer(); } syncPlayer(); renderTracks(); }
+function prevTrack(){ var n=state.current-1; if(n<0) n=tracks.length-1; stopAudio(); state.current=n; state.elapsed=0; state.playing=true; var t=tracks[n]; if(t.src){ audio.src=t.src; audio.play().catch(function(){}); } else { startTimer(); } syncPlayer(); renderTracks(); }
+function seek(e){ var t=tracks[state.current]; if(!t) return; var r=e.currentTarget.getBoundingClientRect(); var pct=(e.clientX-r.left)/r.width; state.elapsed=Math.floor(t.dur*Math.max(0,Math.min(1,pct))); if(t.src){ try{ audio.currentTime=state.elapsed; }catch(err){} } syncProgress(); }
 
 function selectPlan(p){ state.plan=p; state.amount=(p==="monthly"?1:10);
   document.getElementById('planMonthly').classList.toggle('active',p==="monthly");
