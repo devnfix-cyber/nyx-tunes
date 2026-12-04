@@ -210,7 +210,7 @@ code{font-family:ui-monospace,monospace;font-size:12px;background:var(--card2);b
 /* PLAYER */
 .player{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(25,13,43,.94);backdrop-filter:blur(16px);color:#fff;border-top:1px solid rgba(255,255,255,.12);padding:10px 14px calc(10px + env(safe-area-inset-bottom));animation:slideUp .6s var(--ease) both}
 .player-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
-@media(max-width:700px){.player-inner{grid-template-columns:1fr auto}.player-right{display:none}}
+@media(max-width:700px){.player-inner{grid-template-columns:minmax(0,1fr) auto}.player-right{display:none}.player{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}.now{gap:8px}.now-cover{width:40px;height:40px}.bars{display:none}.controls{gap:6px}.ctrl{width:38px;height:38px;font-size:14px}.ctrl.main{width:46px;height:46px;font-size:17px}.now b{font-size:13px}.now span{font-size:11px}}
 .now{display:flex;gap:10px;align-items:center;min-width:0}
 .now-cover{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:900;flex-shrink:0;transition:background .3s,transform .3s var(--ease)}
 .now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
@@ -229,6 +229,17 @@ code{font-family:ui-monospace,monospace;font-size:12px;background:var(--card2);b
 .bars i{width:3px;background:#f5c542;border-radius:2px;animation:eq 0.8s ease-in-out infinite alternate}
 .bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}.bars i:nth-child(4){animation-delay:.45s}
 .bars.paused i{animation-play-state:paused;height:4px !important}
+/* Mobile player fix — must stay AFTER base .ctrl/.now rules to win the cascade */
+@media(max-width:700px){
+  .player-inner{grid-template-columns:minmax(0,1fr) auto !important}
+  .player{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .now{gap:8px;min-width:0}
+  .now-cover{width:40px;height:40px}
+  .bars{display:none !important}
+  .controls{gap:6px}
+  .ctrl{width:38px;height:38px;font-size:14px}
+  .ctrl.main{width:46px;height:46px;font-size:17px}
+}
 
 /* MODAL */
 .modal-backdrop{position:fixed;inset:0;background:rgba(10,5,20,.66);backdrop-filter:blur(4px);z-index:60;display:none;place-items:end center;padding:12px}
@@ -280,9 +291,9 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
     <div class="hero-copy">
       <span class="pill">Nyx Tunes • For Pioneers</span>
       <h1>Indie &amp; AI music,<br/>paid with <em>Pi.</em></h1>
-      <p>Indie &amp; AI music streaming. Listen, support creators, and go Premium with Pi. Unlimited music for Pioneers.</p>
+      <p>Indie &amp; AI music streaming. Listen, support creators, and go Premium with Pi. Unlimited music for Pioneers. Now charting the <b style="color:#fff">Top 10 of the last 30 days</b> — WAV lossless planned, preview simulation until the master WAV files are added.</p>
       <div class="hero-cta">
-        <button class="btn btn-gold" onclick="playTrack(0)">▶ &nbsp;Start Listening — Free</button>
+        <button class="btn btn-gold" onclick="playTrack(0)">▶ &nbsp;Play #1 — Balla Con Me</button>
         <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)" onclick="document.getElementById('premium').scrollIntoView({behavior:'smooth'})">See Premium</button>
       </div>
       <div class="hero-wave paused" id="heroWave" aria-hidden="true"></div>
@@ -302,10 +313,10 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
 
   <div class="stats reveal">
-    <div class="stat"><b><span class="countup" data-count="10">0</span></b><span>Tracks in test catalog</span></div>
+    <div class="stat"><b>Top <span class="countup" data-count="10">0</span></b><span>Last 30 days • SoundCloud plays</span></div>
     <div class="stat"><b>5 Free • 5 Premium</b><span>NyxRune indie &amp; AI catalog</span></div>
-    <div class="stat"><b><span class="countup" data-count="1">0</span> π / mo</b><span>Premium on Testnet</span></div>
-    <div class="stat"><b>Sandbox</b><span>Pi SDK v2.0 • Testnet</span></div>
+    <div class="stat"><b>WAV • Planned</b><span>Lossless target — master files pending</span></div>
+    <div class="stat"><b><span class="countup" data-count="1">0</span> π / mo</b><span>Premium on Testnet • Sandbox</span></div>
   </div>
 
   <div class="premium-banner" id="premiumBanner">👑 Premium active — all tracks unlocked on Testnet. Enjoy unlimited listening, Pioneer!</div>
@@ -313,19 +324,20 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
   <!-- CATALOG -->
   <section class="section reveal" id="catalog">
     <div class="section-head">
-      <div><h2>Browse the catalog</h2><p>Free tracks play instantly. Premium tracks unlock after Pi payment.</p></div>
-      <div class="searchbar"><input id="search" type="search" placeholder="Search songs, artists, moods…" oninput="renderTracks()"/></div>
+      <div><h2>Top 10 — Last 30 Days</h2><p>Top 10 NyxRune 30 hari terakhir, seperti yang sudah diumumkan: Balla Con Me sampai Pull Me Into the Night. Format tujuan <b>WAV lossless</b> (bukan MP3) — preview di halaman ini masih simulasi sampai file master WAV ditambahkan. Free play langsung, Premium unlock pakai Pi.</p></div>
+      <div class="searchbar"><input id="search" type="search" placeholder="Search Top 10 songs…" oninput="renderTracks()"/></div>
     </div>
     <div class="chips" id="chips">
-      <button class="chip active" data-genre="all" onclick="setGenre('all',this)">All</button>
-      <button class="chip" data-genre="AI Pop" onclick="setGenre('AI Pop',this)">AI Pop</button>
-      <button class="chip" data-genre="Indie" onclick="setGenre('Indie',this)">Indie</button>
-      <button class="chip" data-genre="Lo-fi" onclick="setGenre('Lo-fi',this)">Lo-fi</button>
+      <button class="chip active" data-genre="all" onclick="setGenre('all',this)">All Top 10</button>
+      <button class="chip" data-genre="Afro House" onclick="setGenre('Afro House',this)">Afro House</button>
+      <button class="chip" data-genre="Winter" onclick="setGenre('Winter',this)">Winter</button>
       <button class="chip" data-genre="Electronic" onclick="setGenre('Electronic',this)">Electronic</button>
-      <button class="chip" data-genre="Acoustic" onclick="setGenre('Acoustic',this)">Acoustic</button>
+      <button class="chip" data-genre="World Fusion" onclick="setGenre('World Fusion',this)">World Fusion</button>
+      <button class="chip" data-genre="AI Pop" onclick="setGenre('AI Pop',this)">AI Pop</button>
     </div>
     <div class="tracks" id="trackList"></div>
     <p id="emptyState" style="display:none;color:var(--muted);text-align:center;padding:20px">No tracks match your search. Try another keyword.</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">Status audio: <b>WAV planned — preview simulation until master files are added.</b> Format tujuan WAV 44.1 kHz / 16-bit lossless (±30 MB per lagu 3 menit), bukan MP3. File master WAV nanti ditaruh di folder <code>tracks/</code> lalu player diganti memutar file <code>.wav</code> asli di Pi Browser. Angka plays yang tampil hanya yang terverifikasi: #1 Balla Con Me 1.073 plays minggu terakhir, #2 Velvet Hour 686 plays/minggu; peringkat #3–#10 mengikuti urutan Top 10 yang sudah diumumkan tanpa angka plays tambahan.</p>
   </section>
 
   <!-- PREMIUM + PAYMENT -->
@@ -341,7 +353,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
       <div class="price" id="priceDisplay">1 π <span>/ month • Testnet</span></div>
       <ul class="checklist" style="color:#fff">
         <li>All Premium tracks unlocked, unlimited skips</li>
-        <li>Offline-style listening &amp; high-quality stream (320 kbps in full app)</li>
+        <li>WAV lossless streaming in the full app (44.1 kHz / 16-bit) — this preview is still a simulation</li>
         <li>Support creators — 70% of Premium Pi goes to artists in the full model</li>
         <li>Cancel anytime, keep listening until period ends</li>
       </ul>
@@ -406,7 +418,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
     </div>
     <div class="player-right" style="text-align:right">
       <span id="planBadge" style="font-size:12px;font-weight:800;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:999px">FREE PLAN</span>
-      <div style="font-size:12px;color:#cbbde6;margin-top:6px" id="queueLabel">Queue: 8 tracks</div>
+      <div style="font-size:12px;color:#cbbde6;margin-top:6px" id="queueLabel">Queue: Top 10 • WAV planned</div>
     </div>
   </div>
   <div class="progress-wrap"><span id="curTime">0:00</span><div class="progress" id="progressBar" onclick="seek(event)"><i id="progressFill"></i></div><span id="durTime">0:00</span></div>
@@ -441,16 +453,16 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
 
 <script>
 var tracks=[
-  {id:1,title:"Moroz i Zvezdy",artist:"NyxRune",genre:"AI Pop",dur:187,premium:false,color:"#612b8d",plays:"12.4K"},
-  {id:2,title:"Midnight Rune",artist:"NyxRune",genre:"Electronic",dur:214,premium:false,color:"#0f766e",plays:"9.1K"},
-  {id:3,title:"Sawah di Pagi Hari",artist:"NyxRune • Indie",genre:"Acoustic",dur:176,premium:false,color:"#b45309",plays:"7.8K"},
-  {id:4,title:"Neon Pioneer",artist:"NyxRune AI",genre:"AI Pop",dur:198,premium:true,color:"#be185d",plays:"18.2K"},
-  {id:5,title:"Lo-fi Hujan di Wowo",artist:"NyxRune",genre:"Lo-fi",dur:232,premium:true,color:"#334155",plays:"11.6K"},
-  {id:6,title:"Stellar Drift",artist:"NyxRune AI",genre:"Electronic",dur:205,premium:true,color:"#1d4ed8",plays:"6.3K"},
-  {id:7,title:"Kopi & Kode",artist:"NyxRune • Indie",genre:"Indie",dur:164,premium:false,color:"#7c2d12",plays:"5.9K"},
-  {id:8,title:"Golden Hour Runes",artist:"NyxRune",genre:"Indie",dur:189,premium:true,color:"#92400e",plays:"14.7K"},
-  {id:9,title:"Tidur, Kota Kecil",artist:"NyxRune",genre:"Lo-fi",dur:221,premium:false,color:"#365314",plays:"4.2K"},
-  {id:10,title:"Pi Day Anthem",artist:"NyxRune AI",genre:"AI Pop",dur:172,premium:true,color:"#6d28d9",plays:"21.0K"}
+  {id:1,rank:1,title:"Balla Con Me",artist:"NyxRune",genre:"Afro House",dur:248,premium:false,color:"#be185d",plays:"1,073 plays",note:"#1 minggu terakhir"},
+  {id:2,rank:2,title:"Velvet Hour",artist:"NyxRune",genre:"Electronic",dur:214,premium:true,color:"#612b8d",plays:"686 plays/minggu",note:"Ex #1 • Amplify Active"},
+  {id:3,rank:3,title:"Moroz i Zvezdy",artist:"NyxRune",genre:"AI Pop",dur:187,premium:false,color:"#1d4ed8",plays:"Top 10",note:"Baru • Winter Slavic"},
+  {id:4,rank:4,title:"Zimniy Svet",artist:"NyxRune",genre:"Winter",dur:198,premium:false,color:"#0f766e",plays:"Top 10",note:"Baru • Naik cepat"},
+  {id:5,rank:5,title:"Yaad Fiyah",artist:"NyxRune",genre:"Afro House",dur:205,premium:true,color:"#b45309",plays:"Top 10",note:"Baru • Masuk Top 10"},
+  {id:6,rank:6,title:"Svalbard",artist:"NyxRune",genre:"Winter",dur:216,premium:false,color:"#334155",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:7,rank:7,title:"Till",artist:"NyxRune",genre:"Electronic",dur:201,premium:false,color:"#7c2d12",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:8,rank:8,title:"Fuego en Sevilla",artist:"NyxRune",genre:"World Fusion",dur:209,premium:true,color:"#92400e",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:9,rank:9,title:"Hanoi After Dark",artist:"NyxRune",genre:"Electronic",dur:223,premium:false,color:"#365314",plays:"Top 10",note:"Top 10 • 30 hari"},
+  {id:10,rank:10,title:"Pull Me Into the Night",artist:"NyxRune",genre:"Electronic",dur:232,premium:true,color:"#6d28d9",plays:"Top 10",note:"Top 10 • 30 hari"}
 ];
 var state={current:-1,playing:false,elapsed:0,timer:null,premium:false,loggedIn:false,genre:"all",plan:"monthly",amount:1};
 var piAvailable=false;
@@ -465,7 +477,7 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
   var heights=[.5,.9,.35,.75,1,.45,.85,.3,.65,.95,.5,.8,.4,.7,1,.55,.9,.35,.75,.5,.85,.45,.7,.95];
   heights.forEach(function(h,i){ var b=document.createElement('i'); b.style.animationDelay=(i*0.09)+'s'; b.style.animationDuration=(0.9+ (i%5)*0.13)+'s'; w.appendChild(b); });
   /* Marquee */
-  var items="AI Pop <b>•</b> Indie <b>•</b> Lo-fi <b>•</b> Electronic <b>•</b> Acoustic <b>•</b> Moroz i Zvezdy <b>•</b> Pi Day Anthem <b>•</b> Pay with Pi <b>•</b> ";
+  var items="Top 10 • 30 Hari <b>•</b> Balla Con Me <b>•</b> Velvet Hour <b>•</b> Moroz i Zvezdy <b>•</b> Zimniy Svet <b>•</b> Yaad Fiyah <b>•</b> Svalbard <b>•</b> Hanoi After Dark <b>•</b> Pay with Pi <b>•</b> ";
   var mt=document.getElementById('marqueeTrack');
   mt.innerHTML='<span>'+items+'</span><span>'+items+'</span>';
 })();
@@ -528,8 +540,8 @@ function renderTracks(){
     var idx=tracks.indexOf(t); var locked=t.premium&&!state.premium;
     var btn=document.createElement('button'); btn.className="track"+(state.current===idx?" playing":"");
     btn.style.animationDelay=(fi*0.06)+'s';
-    btn.innerHTML='<span class="cover" style="background:'+t.color+'">'+t.title.charAt(0)+'<small>'+t.plays+'</small></span>'+
-      '<span class="track-info"><b>'+t.title+'</b><span>'+t.artist+' • '+fmt(t.dur)+'</span><span class="meta"><span class="tag">'+t.genre+'</span>'+(t.premium?'<span class="tag premium">Premium</span>':'<span class="tag free">Free</span>')+'</span></span>'+
+    btn.innerHTML='<span class="cover" style="background:'+t.color+'"><span style="font-size:11px;position:absolute;top:5px;left:7px;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:999px">#'+t.rank+'</span>'+t.title.charAt(0)+'<small>'+t.plays+'</small></span>'+
+      '<span class="track-info"><b>#'+t.rank+' '+t.title+'</b><span>'+t.artist+' • '+fmt(t.dur)+' • '+(t.note||'')+'</span><span class="meta"><span class="tag">'+t.genre+'</span><span class="tag">WAV planned</span>'+(t.premium?'<span class="tag premium">Premium</span>':'<span class="tag free">Free</span>')+'</span></span>'+
       (locked?'<span class="lock" title="Premium locked">🔒</span>':'<span class="play-ind">'+(state.current===idx&&state.playing?"❚❚":"▶")+'</span>');
     btn.onclick=function(){ playTrack(idx); };
     list.appendChild(btn);
