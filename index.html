@@ -280,7 +280,6 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
       <span class="avatar" id="avatar">P</span>
       <span id="userLabel" style="font-weight:700;font-size:14px;display:none"></span>
       <button class="btn btn-pi" id="loginBtn" onclick="handleLogin()">π &nbsp;Login with Pi</button>
-      <button class="btn" id="qrLoginBtn" onclick="handleQrLogin()" style="display:none;margin-top:8px">π &nbsp;Login with Pi via QR</button>
       <a class="btn btn-gold" href="#premium">Go Premium — 100 π</a>
     </div>
   </div>
@@ -518,7 +517,7 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
 
 // Pi SDK init
 try{
-  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":"SDK: Ready (sandbox)"; if(!isPiBrowser){ var qb=document.getElementById('qrLoginBtn'); if(qb){ qb.style.display="inline-block"; } } log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
+  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":"SDK: Ready (sandbox)"; /* QR login (Pi Sign-in OAuth) dinonaktifkan sementara: accounts.pinet.com menolak app Testnet ("Could not start the sign-in" di desktop, "couldn't load this sign-in" di HP). Aktifkan lagi sesudah app Mainnet. */ log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
   else { log("→ Pi SDK not found — demo mode (open in Pi Browser for real SDK)","gold"); }
 }catch(e){ log("→ SDK init note: "+e.message,"gold"); }
 
