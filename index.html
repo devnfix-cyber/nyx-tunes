@@ -522,7 +522,7 @@ try{
   else { log("→ Pi SDK not found — demo mode (open in Pi Browser for real SDK)","gold"); }
 }catch(e){ log("→ SDK init note: "+e.message,"gold"); }
 
-var PI_OAUTH_CLIENT_ID="PASTE_CLIENT_ID_HERE"; // oAuth Client ID dari Portal, menu Pi Sign-in (public, bukan rahasia)
+var PI_OAUTH_CLIENT_ID="KuknOMXL1ipUnEhnIGflidyVJR7rVQqsbmCm-fCfRWA"; // oAuth Client ID Nyx Tunes, Portal Pi Sign-in (public)
 function handleQrLogin(){
   if(!PI_OAUTH_CLIENT_ID || PI_OAUTH_CLIENT_ID==="PASTE_CLIENT_ID_HERE"){ showToast("QR login belum aktif: Client ID belum dipasang. Buka situs ini di Pi Browser untuk login."); log("-> QR login blocked: PI_OAUTH_CLIENT_ID belum diisi","gold"); return; }
   var state=Math.random().toString(36).slice(2)+Date.now().toString(36);
