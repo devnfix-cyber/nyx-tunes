@@ -530,6 +530,7 @@ function handleLogin(){
     var av=document.getElementById('avatar'); av.style.display="grid"; av.textContent=name.charAt(0).toUpperCase();
     log("→ Pi.authenticate() OK — @"+name,"ok"); showToast("Welcome, @"+name+" — logged in with Pi (Testnet)");
   };
+  log("→ Login tapped — Pi SDK available: "+piAvailable, "gold");
   if(piAvailable && window.Pi && Pi.authenticate){
     Pi.authenticate(['username','payments'], function(p){ log("Incomplete payment found: "+JSON.stringify(p).slice(0,120),"gold"); }).then(doLogin).catch(function(e){ log("→ Pi.authenticate() FAILED: "+(e&&e.message?e.message:e),"gold"); showToast("Login with Pi failed: "+(e&&e.message?e.message:e)+" — try again in Pi Browser."); });
   } else { setTimeout(function(){ doLogin(null); },500); }
