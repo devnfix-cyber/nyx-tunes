@@ -107,6 +107,7 @@ img{max-width:100%;display:block}
 .vinyl.playing{animation:ringPulse 2.2s ease-out infinite}
 .vinyl-disc{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background-size:cover;background-position:center;background-color:#171717;overflow:hidden}
 .vinyl.playing .vinyl-disc{animation:spin 3.5s linear infinite}
+.vinyl-title{position:absolute;left:0;right:0;bottom:22px;text-align:center;z-index:4;pointer-events:none;color:#fff;font-weight:800;font-size:17px;letter-spacing:.01em;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9)}
 .vinyl-dot{position:absolute;top:15px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(245,197,66,.9);z-index:2}
 .vinyl-label{width:16px;height:16px;border-radius:50%;background:#050505;border:2px solid #3a3a3a;box-shadow:inset 0 0 4px #000;z-index:3}
 .note{position:absolute;font-size:22px;color:rgba(255,255,255,.85);pointer-events:none;animation:noteRise 4.5s ease-in infinite;opacity:0}
@@ -302,7 +303,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
     <div class="hero-visual">
       <span class="note n1">♪</span><span class="note n2">♫</span><span class="note n3">♪</span>
       <div style="text-align:center">
-        <div class="vinyl-wrap"><div class="vinyl" id="vinyl"><div class="vinyl-disc" id="vinylDisc" style="background-image:url(covers/vinyl/balla-con-me.jpg)"><span class="vinyl-dot"></span><div class="vinyl-label" id="vinylLabel"></div></div></div></div>
+        <div class="vinyl-wrap"><div class="vinyl" id="vinyl"><div class="vinyl-disc" id="vinylDisc" style="background-image:url(covers/vinyl/balla-con-me.jpg)"><span class="vinyl-dot"></span><div class="vinyl-label" id="vinylLabel"></div></div><div class="vinyl-title" id="vinylTitle">Balla Con Me</div></div></div>
         <p style="color:#d9cdec;font-size:13px;margin:14px 0 2px" id="heroNow">Ready to play</p>
         <p style="color:#fff;font-weight:800;margin:0" id="heroTitle">Pick a track below</p>
       </div>
@@ -576,6 +577,7 @@ function syncPlayer(){
   var vd=document.getElementById('vinylDisc'); if(vd){ vd.style.backgroundImage='url('+t.cover.replace('covers/','covers/vinyl/')+')'; }
   document.getElementById('heroNow').textContent=state.playing?"Now playing":"Paused";
   document.getElementById('heroTitle').textContent=t.title+" — "+t.artist;
+  var vt=document.getElementById('vinylTitle'); if(vt){ vt.textContent=t.title; }
   document.getElementById('playBtn').textContent=state.playing?"❚❚":"▶";
   var v=document.getElementById('vinyl'); v.classList.toggle('playing',state.playing);
   document.getElementById('eqBars').classList.toggle('paused',!state.playing);
