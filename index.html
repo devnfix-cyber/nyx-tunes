@@ -516,7 +516,7 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
 
 // Pi SDK init
 try{
-  if(window.Pi){ Pi.init({version:"2.0",sandbox:true}); piAvailable=true; document.getElementById('sdkStatus').textContent="SDK: Ready (sandbox)"; log("→ Pi SDK detected — sandbox init OK","ok"); }
+  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":"SDK: Ready (sandbox)"; log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
   else { log("→ Pi SDK not found — demo mode (open in Pi Browser for real SDK)","gold"); }
 }catch(e){ log("→ SDK init note: "+e.message,"gold"); }
 
