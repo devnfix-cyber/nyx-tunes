@@ -518,8 +518,8 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
 // Pi SDK init
 try{
   var IS_MAINNET=/mainnet/i.test(location.hostname);
-  if(IS_MAINNET){ document.body.classList.add("mainnet"); var _tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var _n; while(_n=_tw.nextNode()){ if(/Testnet|Test-Pi|Sandbox|sandbox/.test(_n.nodeValue)){ _n.nodeValue=_n.nodeValue.replace(/Pi Testnet • Sandbox/g,"Pi Mainnet").replace(/Pi Testnet/g,"Pi Mainnet").replace(/Testnet/g,"Mainnet").replace(/Test-Pi/g,"Pi").replace(/sandbox/g,"Mainnet").replace(/Sandbox/g,"Mainnet"); } } log("-> Mainnet deployment detected ("+location.hostname+") — sandbox OFF, real Pi","ok"); }
-  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=IS_MAINNET?false:!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":"SDK: Ready (sandbox)"; /* QR login (Pi Sign-in OAuth) dinonaktifkan sementara: accounts.pinet.com menolak app Testnet ("Could not start the sign-in" di desktop, "couldn't load this sign-in" di HP). Aktifkan lagi sesudah app Mainnet. */ log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
+  if(IS_MAINNET){ document.body.classList.add("mainnet"); var _ph=[["Pi Testnet • Sandbox","Pi Mainnet"],["Test build for Pi Developer Portal","Live build for Pi Developer Portal"],["No real Pi is charged in sandbox.","Real Pi is charged on Mainnet."],["Sandbox payment — uses Test-Pi only. Flow: create → approve → complete.","Mainnet payment — uses real Pi. Flow: create → approve → complete."],["Pi Testnet • Sandbox • Test-Pi only","Pi Mainnet • Real Pi"],["Premium on Testnet • Sandbox","Premium on Mainnet"],["Test build • Pi Testnet • Sandbox mode • This preview simulates Pi payments when opened outside Pi Browser. In Pi Browser it calls the real Pi SDK.","Live build • Pi Mainnet • In Pi Browser it calls the real Pi SDK."],["Premium active — all tracks unlocked on Testnet.","Premium active — all tracks unlocked on Mainnet."],["Pi Testnet","Pi Mainnet"],["Testnet","Mainnet"],["Test-Pi","Pi"]]; var _tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var _n; while(_n=_tw.nextNode()){ for(var _i=0;_i<_ph.length;_i++){ if(_n.nodeValue.indexOf(_ph[_i][0])>-1){ _n.nodeValue=_n.nodeValue.split(_ph[_i][0]).join(_ph[_i][1]); } } } log("-> Mainnet deployment detected ("+location.hostname+") — sandbox OFF, real Pi","ok"); }
+  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=IS_MAINNET?false:!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":(IS_MAINNET?"SDK: Ready (Mainnet)":"SDK: Ready (sandbox)"); /* QR login (Pi Sign-in OAuth) dinonaktifkan sementara: accounts.pinet.com menolak app Testnet ("Could not start the sign-in" di desktop, "couldn't load this sign-in" di HP). Aktifkan lagi sesudah app Mainnet. */ log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
   else { log("→ Pi SDK not found — demo mode (open in Pi Browser for real SDK)","gold"); }
 }catch(e){ log("→ SDK init note: "+e.message,"gold"); }
 
@@ -559,7 +559,7 @@ function handleLogin(){
     document.getElementById('loginBtn').textContent="✓ Logged in";
     document.getElementById('userLabel').style.display="inline"; document.getElementById('userLabel').textContent="@"+name;
     var av=document.getElementById('avatar'); av.style.display="grid"; av.textContent=name.charAt(0).toUpperCase();
-    log("→ Pi.authenticate() OK — @"+name,"ok"); showToast("Welcome, @"+name+" — logged in with Pi (Testnet)");
+    log("→ Pi.authenticate() OK — @"+name,"ok"); showToast("Welcome, @"+name+" — logged in with Pi ("+(IS_MAINNET?"Mainnet":"Testnet")+")");
   };
   log("→ Login tapped — Pi SDK available: "+piAvailable, "gold");
   if(piAvailable && window.Pi && Pi.authenticate){
@@ -633,7 +633,7 @@ document.getElementById('payModal').addEventListener('click',function(e){ if(e.t
 function setStep(n,cls){ for(var i=1;i<=4;i++){ var el=document.getElementById('ps'+i); el.classList.remove('active','done'); if(i<n) el.classList.add('done'); if(i===n) el.classList.add(cls||'active'); } if(n>4){ for(var j=1;j<=4;j++) document.getElementById('ps'+j).classList.add('done'); } }
 
 function runPayment(){
-  if(state.premium){ document.getElementById('payModalMsg').textContent="You already have Premium on Testnet. Enjoy!"; return; }
+  if(state.premium){ document.getElementById('payModalMsg').textContent="You already have Premium on "+(IS_MAINNET?"Mainnet":"Testnet")+". Enjoy!"; return; }
   if(!/PiBrowser/i.test(navigator.userAgent)){ var pm=document.getElementById('payModalMsg'); if(pm){ pm.textContent="Payments only work in Pi Browser, because your Pi Wallet lives there. Open nyxtunes.vercel.app in Pi Browser, log in, then pay."; } showToast("Buka situs ini di Pi Browser untuk bayar dengan Pi Wallet."); return; }
   if(!state.loggedIn){ msg.textContent="Please tap Login with Pi first, then pay."; showToast("Login with Pi first, then pay."); btn.disabled=false; btn.textContent="Confirm & Pay with Pi"; return; }
   var btn=document.getElementById('confirmPayBtn'); btn.disabled=true; btn.textContent="Processing…";
@@ -661,11 +661,11 @@ function runPayment(){
 }
 function finishPremium(btn){
   state.premium=true; btn.disabled=false; btn.textContent="✓ Premium Active";
-  document.getElementById('payModalMsg').innerHTML="<b style='color:var(--green)'>Payment complete!</b> Premium is now active on Testnet. All tracks unlocked.";
+  document.getElementById('payModalMsg').innerHTML="<b style='color:var(--green)'>Payment complete!</b> Premium is now active on "+(IS_MAINNET?"Mainnet":"Testnet")+". All tracks unlocked.";
   document.getElementById('planBadge').textContent="👑 PREMIUM • TESTNET";
   document.getElementById('planBadge').style.background="#e8a317"; document.getElementById('planBadge').style.color="#231600";
   document.getElementById('premiumBanner').classList.add('show');
-  log("→ Premium UNLOCKED — plan: "+state.plan+" ("+state.amount+" π Testnet)","ok");
+  log("→ Premium UNLOCKED — plan: "+state.plan+" ("+state.amount+" π "+(IS_MAINNET?"Mainnet":"Testnet")+")","ok");
   renderTracks(); showToast("Premium active! All Nyx Tunes tracks unlocked 🎉");
   setTimeout(closePayModal,1400);
 }
