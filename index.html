@@ -280,6 +280,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
       <span class="avatar" id="avatar">P</span>
       <span id="userLabel" style="font-weight:700;font-size:14px;display:none"></span>
       <button class="btn btn-pi" id="loginBtn" onclick="handleLogin()">π &nbsp;Login with Pi</button>
+      <button class="btn" id="qrLoginBtn" onclick="handleQrLogin()" style="display:none;margin-top:8px">📱 &nbsp;Login via QR — Chrome / Brave</button>
       <a class="btn btn-gold" href="#premium">Go Premium — 100 π</a>
     </div>
   </div>
@@ -517,10 +518,38 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
 
 // Pi SDK init
 try{
-  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":"SDK: Ready (sandbox)"; log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
+  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":"SDK: Ready (sandbox)"; if(!isPiBrowser){ var qb=document.getElementById('qrLoginBtn'); if(qb){ qb.style.display="inline-block"; } } log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
   else { log("→ Pi SDK not found — demo mode (open in Pi Browser for real SDK)","gold"); }
 }catch(e){ log("→ SDK init note: "+e.message,"gold"); }
 
+var PI_OAUTH_CLIENT_ID="PASTE_CLIENT_ID_HERE"; // oAuth Client ID dari Portal, menu Pi Sign-in (public, bukan rahasia)
+function handleQrLogin(){
+  if(!PI_OAUTH_CLIENT_ID || PI_OAUTH_CLIENT_ID==="PASTE_CLIENT_ID_HERE"){ showToast("QR login belum aktif: Client ID belum dipasang. Buka situs ini di Pi Browser untuk login."); log("-> QR login blocked: PI_OAUTH_CLIENT_ID belum diisi","gold"); return; }
+  var state=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  try{ sessionStorage.setItem("pi_oauth_state",state); }catch(e){}
+  if(window.Pi && Pi.signIn){ Pi.signIn({clientId:PI_OAUTH_CLIENT_ID,redirectUri:"https://nyxtunes.vercel.app",scopes:["username","wallet_address"],state:state}); return; }
+  var url=new URL("https://accounts.pinet.com/oauth/authorize");
+  url.searchParams.set("response_type","token");
+  url.searchParams.set("client_id",PI_OAUTH_CLIENT_ID);
+  url.searchParams.set("redirect_uri","https://nyxtunes.vercel.app");
+  url.searchParams.set("scope","username wallet_address");
+  url.searchParams.set("state",state);
+  window.location.assign(url.toString());
+}
+function handleOAuthCallback(){
+  if(!window.location.hash || window.location.hash.indexOf("access_token=")===-1) return;
+  var params=new URLSearchParams(window.location.hash.slice(1));
+  var token=params.get("access_token"); var err=params.get("error");
+  if(err){ showToast("Pi Sign-in gagal: "+err); log("-> OAuth callback error: "+err,"gold"); history.replaceState(null,"",window.location.pathname); return; }
+  var expected=null; try{ expected=sessionStorage.getItem("pi_oauth_state"); sessionStorage.removeItem("pi_oauth_state"); }catch(e){}
+  if(expected && params.get("state")!==expected){ showToast("Login gagal: state tidak cocok, coba lagi."); return; }
+  fetch("https://api.minepi.com/v2/me",{headers:{Authorization:"Bearer "+token}}).then(function(r){ return r.json(); }).then(function(me){
+    log("-> Pi Sign-in (QR) OK — @"+(me.username||"?")+" wallet "+(me.wallet_address||"n/a"),"ok");
+    doLogin({user:{username:me.username}});
+    history.replaceState(null,"",window.location.pathname);
+  }).catch(function(e){ showToast("Gagal baca profil Pi: "+e.message); });
+}
+handleOAuthCallback();
 function handleLogin(){
   if(state.loggedIn){ showToast("You are already logged in as Pioneer."); return; }
   var doLogin=function(user){
@@ -590,7 +619,7 @@ function nextTrack(){ var n=state.current+1; if(n>=tracks.length) n=0;
 function prevTrack(){ var n=state.current-1; if(n<0) n=tracks.length-1; stopAudio(); state.current=n; state.elapsed=0; state.playing=true; var t=tracks[n]; if(t.src){ audio.src=t.src; audio.play().catch(function(){}); } else { startTimer(); } syncPlayer(); renderTracks(); }
 function seek(e){ var t=tracks[state.current]; if(!t) return; var r=e.currentTarget.getBoundingClientRect(); var pct=(e.clientX-r.left)/r.width; state.elapsed=Math.floor(t.dur*Math.max(0,Math.min(1,pct))); if(t.src){ try{ audio.currentTime=state.elapsed; }catch(err){} } syncProgress(); }
 
-function selectPlan(p){ state.plan=p; state.amount=(p==="monthly"?50:1000);
+function selectPlan(p){ state.plan=p; state.amount=(p==="monthly"?100:1000);
   document.getElementById('planMonthly').classList.toggle('active',p==="monthly");
   document.getElementById('planYearly').classList.toggle('active',p==="yearly");
   document.getElementById('priceDisplay').innerHTML=state.amount+" π <span>/ "+(p==="monthly"?"month":"year")+" • Testnet</span>";
@@ -604,6 +633,7 @@ function setStep(n,cls){ for(var i=1;i<=4;i++){ var el=document.getElementById('
 
 function runPayment(){
   if(state.premium){ document.getElementById('payModalMsg').textContent="You already have Premium on Testnet. Enjoy!"; return; }
+  if(!/PiBrowser/i.test(navigator.userAgent)){ var pm=document.getElementById('payModalMsg'); if(pm){ pm.textContent="Payments only work in Pi Browser, because your Pi Wallet lives there. Open nyxtunes.vercel.app in Pi Browser, log in, then pay."; } showToast("Buka situs ini di Pi Browser untuk bayar dengan Pi Wallet."); return; }
   if(!state.loggedIn){ msg.textContent="Please tap Login with Pi first, then pay."; showToast("Login with Pi first, then pay."); btn.disabled=false; btn.textContent="Confirm & Pay with Pi"; return; }
   var btn=document.getElementById('confirmPayBtn'); btn.disabled=true; btn.textContent="Processing…";
   var msg=document.getElementById('payModalMsg');
