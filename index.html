@@ -531,7 +531,7 @@ function handleLogin(){
     log("→ Pi.authenticate() OK — @"+name,"ok"); showToast("Welcome, @"+name+" — logged in with Pi (Testnet)");
   };
   if(piAvailable && window.Pi && Pi.authenticate){
-    Pi.authenticate(['username','payments'], function(p){ log("Incomplete payment found: "+JSON.stringify(p).slice(0,120),"gold"); }).then(doLogin).catch(function(){ doLogin(null); });
+    Pi.authenticate(['username','payments'], function(p){ log("Incomplete payment found: "+JSON.stringify(p).slice(0,120),"gold"); }).then(doLogin).catch(function(e){ log("→ Pi.authenticate() FAILED: "+(e&&e.message?e.message:e),"gold"); showToast("Login with Pi failed: "+(e&&e.message?e.message:e)+" — try again in Pi Browser."); });
   } else { setTimeout(function(){ doLogin(null); },500); }
 }
 
@@ -598,6 +598,7 @@ function setStep(n,cls){ for(var i=1;i<=4;i++){ var el=document.getElementById('
 
 function runPayment(){
   if(state.premium){ document.getElementById('payModalMsg').textContent="You already have Premium on Testnet. Enjoy!"; return; }
+  if(!state.loggedIn){ msg.textContent="Please tap Login with Pi first, then pay."; showToast("Login with Pi first, then pay."); btn.disabled=false; btn.textContent="Confirm & Pay with Pi"; return; }
   var btn=document.getElementById('confirmPayBtn'); btn.disabled=true; btn.textContent="Processing…";
   var msg=document.getElementById('payModalMsg');
   var paymentData={amount:state.amount,memo:"Nyx Tunes Premium — "+state.plan,metadata:{plan:state.plan,app:"Nyx Tunes"}};
@@ -615,7 +616,7 @@ function runPayment(){
         onReadyForServerApproval:function(paymentId){ log("→ onReadyForServerApproval: "+paymentId,"ok"); setStep(2); msg.textContent="Approving on server…"; fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:paymentId})}).then(function(r){ if(!r.ok) throw new Error("approve "+r.status); return r.json(); }).then(function(){ log("→ Server approved via Pi API","ok"); msg.textContent="Server approved. Confirm in Pi Wallet…"; }).catch(function(e){ log("→ Server approve failed: "+e.message,"gold"); msg.textContent="Server approve failed. Please try again."; btn.disabled=false; btn.textContent="Confirm & Pay with Pi"; }); },
         onReadyForServerCompletion:function(paymentId,txid){ log("→ onReadyForServerCompletion: "+paymentId+" / "+txid,"ok"); setStep(4); fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:paymentId,txid:txid})}).then(function(r){ if(!r.ok) throw new Error("complete "+r.status); return r.json(); }).then(function(){ log("→ Server completed via Pi API","ok"); setStep(5); finishPremium(btn); }).catch(function(e){ log("→ Server complete failed: "+e.message,"gold"); msg.textContent="Server complete failed. Please contact support with your payment ID."; btn.disabled=false; btn.textContent="Confirm & Pay with Pi"; }); },
         onCancel:function(paymentId){ log("→ Payment cancelled: "+paymentId,"gold"); msg.textContent="Payment cancelled. You can try again anytime."; btn.disabled=false; btn.textContent="Confirm & Pay with Pi"; },
-        onError:function(err,payment){ log("→ Payment error (falling back to demo if outside Pi Browser): "+(err&&err.message?err.message:err),"gold"); simulated(); }
+        onError:function(err,payment){ log("→ Payment error: "+(err&&err.message?err.message:JSON.stringify(err)),"gold"); msg.textContent="Payment failed: "+(err&&err.message?err.message:err)+" — please try again in Pi Browser."; btn.disabled=false; btn.textContent="Confirm & Pay with Pi"; }
       });
       setTimeout(function(){ if(!state.premium && btn.disabled){ msg.textContent="Waiting for Pi Wallet… If nothing opened, you’re outside Pi Browser — close and use the demo note below."; } },4000);
     }catch(e){ simulated(); }
