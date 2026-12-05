@@ -563,6 +563,7 @@ function handleLogin(){
     log("→ Pi.authenticate() OK — @"+name,"ok"); showToast("Welcome, @"+name+" — logged in with Pi ("+(IS_MAINNET?"Mainnet":"Testnet")+")");
   };
   log("→ Login tapped — Pi SDK available: "+piAvailable, "gold");
+  if(!/PiBrowser/i.test(navigator.userAgent)){ var _mobi=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent); var _msg=_mobi?"Login with Pi only works inside Pi Browser. Open "+location.hostname+" in Pi Browser to log in.":"Login with Pi only works inside Pi Browser. Open this site in Pi Browser, or use Login via QR on desktop."; showToast(_msg); log("-> Login tapped outside Pi Browser — Pi.authenticate() only works in Pi Browser","gold"); return; }
   if(piAvailable && window.Pi && Pi.authenticate){
     log("→ Calling Pi.authenticate() — waiting for Pi auth window…","gold");
     var authDone=false;
