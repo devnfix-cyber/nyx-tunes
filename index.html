@@ -324,7 +324,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
   <!-- CATALOG -->
   <section class="section reveal" id="catalog">
     <div class="section-head">
-      <div><h2>Top 10 — Last 30 Days</h2><p>Top 10 NyxRune 30 hari terakhir, seperti yang sudah diumumkan: Balla Con Me sampai Pull Me Into the Night. Format tujuan <b>WAV lossless</b> (bukan MP3) — preview di halaman ini masih simulasi sampai file master WAV ditambahkan. Free play langsung, Premium unlock pakai Pi.</p></div>
+      <div><h2>Top 10 — Last 30 Days</h2><p>NyxRune Top 10 of the last 30 days, from Balla Con Me to Pull Me Into the Night. Target format is <b>WAV lossless</b> (not MP3). Preview on this page is still simulated until the master WAV files are added. Free tracks play instantly, Premium unlocks with Pi.</p></div>
       <div class="searchbar"><input id="search" type="search" placeholder="Search Top 10 songs…" oninput="renderTracks()"/></div>
     </div>
     <div class="chips" id="chips">
@@ -337,7 +337,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
     </div>
     <div class="tracks" id="trackList"></div>
     <p id="emptyState" style="display:none;color:var(--muted);text-align:center;padding:20px">No tracks match your search. Try another keyword.</p>
-    <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">Status audio: <b>6 lagu WAV Live, 4 lagu WAV planned.</b> 6 lagu pertama sudah memutar file WAV asli dari folder tracks/. 4 lagu sisanya masih simulasi sampai file WAV full-nya ada. Format tujuan WAV 44.1 kHz / 16-bit lossless (±30 MB per lagu 3 menit), bukan MP3. File master WAV nanti ditaruh di folder <code>tracks/</code> lalu player diganti memutar file <code>.wav</code> asli di Pi Browser. Angka plays yang tampil hanya yang terverifikasi: #1 Balla Con Me 1.073 plays minggu terakhir, #2 Velvet Hour 686 plays/minggu; peringkat #3–#10 mengikuti urutan Top 10 yang sudah diumumkan tanpa angka plays tambahan.</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">Audio status: <b>6 tracks WAV Live, 4 tracks WAV planned.</b> The first 6 tracks play the real WAV files from the <code>tracks/</code> folder. The other 4 are still simulated until their full WAV files are added. Target format is WAV 44.1 kHz / 16-bit lossless (about 30 MB per 3-minute track), not MP3. Master WAV files go in the <code>tracks/</code> folder, then the player plays the real <code>.wav</code> files in Pi Browser. Play counts shown are only the verified ones: #1 Balla Con Me 1,073 plays last week, #2 Velvet Hour 686 plays/week; ranks #3-#10 follow the announced Top 10 order, with no extra play counts.</p>
   </section>
 
   <!-- PREMIUM + PAYMENT -->
@@ -453,23 +453,23 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
 
 <script>
 var tracks=[
-  {id:1,rank:1,title:"Balla Con Me",cover:"covers/balla-con-me.jpg",artist:"NyxRune",genre:"Afro House",dur:203,src:"tracks/balla-con-me.wav",premium:false,color:"#be185d",plays:"1,073 plays",note:"#1 minggu terakhir"},
-  {id:2,rank:2,title:"Velvet Hour",cover:"covers/velvet-hour.jpg",artist:"NyxRune",genre:"Electronic",dur:253,src:"tracks/velvet-hour.wav",premium:true,color:"#612b8d",plays:"686 plays/minggu",note:"Ex #1 • Amplify Active"},
-  {id:3,rank:3,title:"Moroz i Zvezdy",cover:"covers/moroz-i-zvezdy.jpg",artist:"NyxRune",genre:"AI Pop",dur:187,premium:false,color:"#1d4ed8",plays:"Top 10",note:"Baru • Winter Slavic"},
-  {id:4,rank:4,title:"Zimniy Svet",cover:"covers/zimniy-svet.jpg",artist:"NyxRune",genre:"Winter",dur:235,src:"tracks/zimniy-svet.wav",premium:false,color:"#0f766e",plays:"Top 10",note:"Baru • Naik cepat"},
-  {id:5,rank:5,title:"Yaad Fiyah",cover:"covers/yaad-fiyah.jpg",artist:"NyxRune",genre:"Afro House",dur:242,src:"tracks/yaad-fiyah.wav",premium:true,color:"#b45309",plays:"Top 10",note:"Baru • Masuk Top 10"},
-  {id:6,rank:6,title:"Svalbard",cover:"covers/svalbard-nights.jpg",artist:"NyxRune",genre:"Winter",dur:216,premium:false,color:"#334155",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:7,rank:7,title:"Till",cover:"covers/till-the-neon-fades.jpg",artist:"NyxRune",genre:"Electronic",dur:201,premium:false,color:"#7c2d12",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:8,rank:8,title:"Fuego en Sevilla",cover:"covers/fuego-en-sevilla.jpg",artist:"NyxRune",genre:"World Fusion",dur:230,src:"tracks/fuego-en-sevilla.wav",premium:true,color:"#92400e",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:9,rank:9,title:"Hanoi After Dark",cover:"covers/hanoi-after-dark.jpg",artist:"NyxRune",genre:"Electronic",dur:181,src:"tracks/hanoi-after-dark.wav",premium:false,color:"#365314",plays:"Top 10",note:"Top 10 • 30 hari"},
-  {id:10,rank:10,title:"Pull Me Into the Night",cover:"covers/pull-me-into-the-night.jpg",artist:"NyxRune",genre:"Electronic",dur:232,premium:true,color:"#6d28d9",plays:"Top 10",note:"Top 10 • 30 hari"}
+  {id:1,rank:1,title:"Balla Con Me",cover:"covers/balla-con-me.jpg",artist:"NyxRune",genre:"Afro House",dur:203,src:"tracks/balla-con-me.wav",premium:false,color:"#be185d",plays:"1,073 plays",note:"#1 last week"},
+  {id:2,rank:2,title:"Velvet Hour",cover:"covers/velvet-hour.jpg",artist:"NyxRune",genre:"Electronic",dur:253,src:"tracks/velvet-hour.wav",premium:true,color:"#612b8d",plays:"686 plays/week",note:"Ex #1 • Amplify Active"},
+  {id:3,rank:3,title:"Moroz i Zvezdy",cover:"covers/moroz-i-zvezdy.jpg",artist:"NyxRune",genre:"AI Pop",dur:187,premium:false,color:"#1d4ed8",plays:"Top 10",note:"New • Winter Slavic"},
+  {id:4,rank:4,title:"Zimniy Svet",cover:"covers/zimniy-svet.jpg",artist:"NyxRune",genre:"Winter",dur:235,src:"tracks/zimniy-svet.wav",premium:false,color:"#0f766e",plays:"Top 10",note:"New • Rising fast"},
+  {id:5,rank:5,title:"Yaad Fiyah",cover:"covers/yaad-fiyah.jpg",artist:"NyxRune",genre:"Afro House",dur:242,src:"tracks/yaad-fiyah.wav",premium:true,color:"#b45309",plays:"Top 10",note:"New • Entered Top 10"},
+  {id:6,rank:6,title:"Svalbard",cover:"covers/svalbard-nights.jpg",artist:"NyxRune",genre:"Winter",dur:216,premium:false,color:"#334155",plays:"Top 10",note:"Top 10 • 30 days"},
+  {id:7,rank:7,title:"Till",cover:"covers/till-the-neon-fades.jpg",artist:"NyxRune",genre:"Electronic",dur:201,premium:false,color:"#7c2d12",plays:"Top 10",note:"Top 10 • 30 days"},
+  {id:8,rank:8,title:"Fuego en Sevilla",cover:"covers/fuego-en-sevilla.jpg",artist:"NyxRune",genre:"World Fusion",dur:230,src:"tracks/fuego-en-sevilla.wav",premium:true,color:"#92400e",plays:"Top 10",note:"Top 10 • 30 days"},
+  {id:9,rank:9,title:"Hanoi After Dark",cover:"covers/hanoi-after-dark.jpg",artist:"NyxRune",genre:"Electronic",dur:181,src:"tracks/hanoi-after-dark.wav",premium:false,color:"#365314",plays:"Top 10",note:"Top 10 • 30 days"},
+  {id:10,rank:10,title:"Pull Me Into the Night",cover:"covers/pull-me-into-the-night.jpg",artist:"NyxRune",genre:"Electronic",dur:232,premium:true,color:"#6d28d9",plays:"Top 10",note:"Top 10 • 30 days"}
 ];
 var state={current:-1,playing:false,elapsed:0,timer:null,premium:false,loggedIn:false,genre:"all",plan:"monthly",amount:1};
 var audio=new Audio(); audio.preload="metadata";
 audio.addEventListener("timeupdate",function(){ if(state.current>=0 && tracks[state.current].src){ state.elapsed=audio.currentTime; syncProgress(); }});
 audio.addEventListener("loadedmetadata",function(){ if(state.current>=0 && tracks[state.current].src && audio.duration){ tracks[state.current].dur=Math.round(audio.duration); syncProgress(); }});
 audio.addEventListener("ended",function(){ nextTrack(); });
-audio.addEventListener("error",function(){ showToast("WAV gagal dimuat, coba lagi atau cek koneksi."); state.playing=false; syncPlayer(); renderTracks(); });
+audio.addEventListener("error",function(){ showToast("WAV failed to load, try again or check your connection."); state.playing=false; syncPlayer(); renderTracks(); });
 function stopAudio(){ try{ audio.pause(); }catch(e){} audio.removeAttribute("src"); audio.load(); clearInterval(state.timer); }
 
 var piAvailable=false;
@@ -484,7 +484,7 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
   var heights=[.5,.9,.35,.75,1,.45,.85,.3,.65,.95,.5,.8,.4,.7,1,.55,.9,.35,.75,.5,.85,.45,.7,.95];
   heights.forEach(function(h,i){ var b=document.createElement('i'); b.style.animationDelay=(i*0.09)+'s'; b.style.animationDuration=(0.9+ (i%5)*0.13)+'s'; w.appendChild(b); });
   /* Marquee */
-  var items="Top 10 • 30 Hari <b>•</b> Balla Con Me <b>•</b> Velvet Hour <b>•</b> Moroz i Zvezdy <b>•</b> Zimniy Svet <b>•</b> Yaad Fiyah <b>•</b> Svalbard <b>•</b> Hanoi After Dark <b>•</b> Pay with Pi <b>•</b> ";
+  var items="Top 10 • 30 Days <b>•</b> Balla Con Me <b>•</b> Velvet Hour <b>•</b> Moroz i Zvezdy <b>•</b> Zimniy Svet <b>•</b> Yaad Fiyah <b>•</b> Svalbard <b>•</b> Hanoi After Dark <b>•</b> Pay with Pi <b>•</b> ";
   var mt=document.getElementById('marqueeTrack');
   mt.innerHTML='<span>'+items+'</span><span>'+items+'</span>';
 })();
@@ -560,7 +560,7 @@ function playTrack(idx){
   if(t.premium&&!state.premium){ openPayModal(); showToast("“"+t.title+"” is Premium — pay with Pi to unlock."); log("→ Blocked Premium track: "+t.title,"gold"); return; }
   if(state.current===idx){ togglePlay(); return; }
   state.current=idx; state.elapsed=0; state.playing=true; stopAudio();
-  if(t.src){ audio.src=t.src; audio.play().catch(function(e){ showToast("Tap Play lagi untuk memutar WAV."); state.playing=false; syncPlayer(); renderTracks(); }); } else { startTimer(); }
+  if(t.src){ audio.src=t.src; audio.play().catch(function(e){ showToast("Tap Play again to play the WAV."); state.playing=false; syncPlayer(); renderTracks(); }); } else { startTimer(); }
   syncPlayer(); renderTracks();
 }
 function startTimer(){ clearInterval(state.timer); state.timer=setInterval(function(){ if(!state.playing) return; state.elapsed++; var t=tracks[state.current]; if(t&&state.elapsed>=t.dur){ nextTrack(); return; } syncProgress(); },1000); }
