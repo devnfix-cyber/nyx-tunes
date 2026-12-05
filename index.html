@@ -279,7 +279,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
       <span class="avatar" id="avatar">P</span>
       <span id="userLabel" style="font-weight:700;font-size:14px;display:none"></span>
       <button class="btn btn-pi" id="loginBtn" onclick="handleLogin()">π &nbsp;Login with Pi</button>
-      <a class="btn btn-gold" href="#premium">Go Premium — 100 π</a>
+      <a class="btn btn-gold" href="#premium">Go Premium — 50 π (test)</a>
     </div>
   </div>
 </header>
@@ -346,10 +346,10 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
       <h2 style="font-size:28px;margin:12px 0 6px">Unlimited music for Pioneers</h2>
       <p>One subscription, paid in Pi. No card, no ads, no limits — built for the Pi ecosystem.</p>
       <div class="plan-toggle">
-        <button class="plan active" id="planMonthly" onclick="selectPlan('monthly')"><span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.65">Monthly</span><b>100 π <span style="font-size:13px;opacity:.65">/ month</span></b><span style="font-size:12px;opacity:.75">Best for testing</span></button>
+        <button class="plan active" id="planMonthly" onclick="selectPlan('monthly')"><span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.65">Monthly</span><b>50 π <span style="font-size:13px;opacity:.65">/ month</span></b><span style="font-size:12px;opacity:.75">Best for testing</span></button>
         <button class="plan" id="planYearly" onclick="selectPlan('yearly')"><span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.65">Yearly</span><b>1,000 π <span style="font-size:13px;opacity:.65">/ year</span></b><span style="font-size:12px;opacity:.75">Save 2 months</span></button>
       </div>
-      <div class="price" id="priceDisplay">100 π <span>/ month • Testnet</span></div>
+      <div class="price" id="priceDisplay">50 π <span>/ month • Testnet</span></div>
       <ul class="checklist" style="color:#fff">
         <li>All Premium tracks unlocked, unlimited skips</li>
         <li>WAV lossless streaming in the full app (44.1 kHz / 16-bit) — this preview is still a simulation</li>
@@ -464,7 +464,7 @@ var tracks=[
   {id:9,rank:9,title:"Hanoi After Dark",cover:"covers/hanoi-after-dark.jpg",artist:"NyxRune",genre:"Electronic",dur:181,src:"tracks/hanoi-after-dark.wav",premium:false,color:"#365314",plays:"Top 10",note:"Top 10 • 30 days"},
   {id:10,rank:10,title:"Pull Me Into the Night",cover:"covers/pull-me-into-the-night.jpg",artist:"NyxRune",genre:"Electronic",dur:232,premium:true,color:"#6d28d9",plays:"Top 10",note:"Top 10 • 30 days"}
 ];
-var state={current:-1,playing:false,elapsed:0,timer:null,premium:false,loggedIn:false,genre:"all",plan:"monthly",amount:100};
+var state={current:-1,playing:false,elapsed:0,timer:null,premium:false,loggedIn:false,genre:"all",plan:"monthly",amount:50};
 var audio=new Audio(); audio.preload="metadata";
 audio.addEventListener("timeupdate",function(){ if(state.current>=0 && tracks[state.current].src){ state.elapsed=audio.currentTime; syncProgress(); }});
 audio.addEventListener("loadedmetadata",function(){ if(state.current>=0 && tracks[state.current].src && audio.duration){ tracks[state.current].dur=Math.round(audio.duration); syncProgress(); }});
@@ -584,7 +584,7 @@ function nextTrack(){ var n=state.current+1; if(n>=tracks.length) n=0;
 function prevTrack(){ var n=state.current-1; if(n<0) n=tracks.length-1; stopAudio(); state.current=n; state.elapsed=0; state.playing=true; var t=tracks[n]; if(t.src){ audio.src=t.src; audio.play().catch(function(){}); } else { startTimer(); } syncPlayer(); renderTracks(); }
 function seek(e){ var t=tracks[state.current]; if(!t) return; var r=e.currentTarget.getBoundingClientRect(); var pct=(e.clientX-r.left)/r.width; state.elapsed=Math.floor(t.dur*Math.max(0,Math.min(1,pct))); if(t.src){ try{ audio.currentTime=state.elapsed; }catch(err){} } syncProgress(); }
 
-function selectPlan(p){ state.plan=p; state.amount=(p==="monthly"?100:1000);
+function selectPlan(p){ state.plan=p; state.amount=(p==="monthly"?50:1000);
   document.getElementById('planMonthly').classList.toggle('active',p==="monthly");
   document.getElementById('planYearly').classList.toggle('active',p==="yearly");
   document.getElementById('priceDisplay').innerHTML=state.amount+" π <span>/ "+(p==="monthly"?"month":"year")+" • Testnet</span>";
