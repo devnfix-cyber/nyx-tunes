@@ -387,7 +387,7 @@ footer{padding:28px 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
       <div class="dev-item"><b>API Key <span class="status done">Done</span></b><p>Stored as PI_API_KEY (Secret, Production) in Vercel. Backend only, never in frontend code.</p></div>
       <div class="dev-item"><b>App Wallets <span class="status done">Done</span></b><p>App wallet connected in Pi Portal. Premium Pi goes to the app wallet.</p></div>
       <div class="dev-item"><b>Privacy / TOS <span class="status done">Done</span></b><p>Privacy Policy and Terms of Service live at /privacy.html and /terms.html.</p></div>
-      <div class="dev-item"><b>Mainnet <span class="status todo">Later</span></b><p>Don’t reuse the Testnet URL for Mainnet. Use a separate subdomain/domain for the Mainnet app when you’re ready.</p></div>
+      <div class="dev-item"><b>Mainnet <span class="status todo">In progress</span></b><p>Mainnet app is a separate Portal app with its own URL, API key and wallet. Same code, hostname with "mainnet" switches this site to Mainnet mode (sandbox off, real Pi).</p></div>
     </div>
   </section>
 
@@ -517,7 +517,9 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
 
 // Pi SDK init
 try{
-  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":"SDK: Ready (sandbox)"; /* QR login (Pi Sign-in OAuth) dinonaktifkan sementara: accounts.pinet.com menolak app Testnet ("Could not start the sign-in" di desktop, "couldn't load this sign-in" di HP). Aktifkan lagi sesudah app Mainnet. */ log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
+  var IS_MAINNET=/mainnet/i.test(location.hostname);
+  if(IS_MAINNET){ document.body.classList.add("mainnet"); var _tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var _n; while(_n=_tw.nextNode()){ if(/Testnet|Test-Pi|Sandbox|sandbox/.test(_n.nodeValue)){ _n.nodeValue=_n.nodeValue.replace(/Pi Testnet • Sandbox/g,"Pi Mainnet").replace(/Pi Testnet/g,"Pi Mainnet").replace(/Testnet/g,"Mainnet").replace(/Test-Pi/g,"Pi").replace(/sandbox/g,"Mainnet").replace(/Sandbox/g,"Mainnet"); } } log("-> Mainnet deployment detected ("+location.hostname+") — sandbox OFF, real Pi","ok"); }
+  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=IS_MAINNET?false:!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?"SDK: Ready (Pi Browser)":"SDK: Ready (sandbox)"; /* QR login (Pi Sign-in OAuth) dinonaktifkan sementara: accounts.pinet.com menolak app Testnet ("Could not start the sign-in" di desktop, "couldn't load this sign-in" di HP). Aktifkan lagi sesudah app Mainnet. */ log("→ Pi SDK detected — "+(isPiBrowser?"Pi Browser, sandbox OFF":"sandbox init OK"),"ok"); }
   else { log("→ Pi SDK not found — demo mode (open in Pi Browser for real SDK)","gold"); }
 }catch(e){ log("→ SDK init note: "+e.message,"gold"); }
 
@@ -621,7 +623,7 @@ function seek(e){ var t=tracks[state.current]; if(!t) return; var r=e.currentTar
 function selectPlan(p){ state.plan=p; state.amount=(p==="monthly"?100:1000);
   document.getElementById('planMonthly').classList.toggle('active',p==="monthly");
   document.getElementById('planYearly').classList.toggle('active',p==="yearly");
-  document.getElementById('priceDisplay').innerHTML=state.amount+" π <span>/ "+(p==="monthly"?"month":"year")+" • Testnet</span>";
+  document.getElementById('priceDisplay').innerHTML=state.amount+" π <span>/ "+(p==="monthly"?"month":"year")+(IS_MAINNET?"":" • Testnet")+"</span>";
   document.getElementById('payBtn').innerHTML="π &nbsp;Pay with Pi — Subscribe Now ("+state.amount+" π)";
 }
 function openPayModal(){ document.getElementById('modalPlanLabel').textContent=(state.plan==="monthly"?"Monthly":"Yearly")+" — "+state.amount+" π"; document.getElementById('modalTotal').textContent=state.amount+" π"; document.getElementById('payModal').classList.add('open'); }
