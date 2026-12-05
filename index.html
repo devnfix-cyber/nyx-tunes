@@ -532,7 +532,10 @@ function handleLogin(){
   };
   log("→ Login tapped — Pi SDK available: "+piAvailable, "gold");
   if(piAvailable && window.Pi && Pi.authenticate){
-    Pi.authenticate(['username','payments'], function(p){ log("Incomplete payment found: "+JSON.stringify(p).slice(0,120),"gold"); }).then(doLogin).catch(function(e){ log("→ Pi.authenticate() FAILED: "+(e&&e.message?e.message:e),"gold"); showToast("Login with Pi failed: "+(e&&e.message?e.message:e)+" — try again in Pi Browser."); });
+    log("→ Calling Pi.authenticate() — waiting for Pi auth window…","gold");
+    var authDone=false;
+    setTimeout(function(){ if(!authDone){ log("→ Pi.authenticate() TIMED OUT after 20s — no auth window opened. Check if Chrome blocked a popup, or try the sandbox Sign in with Pi first.","gold"); showToast("Login timed out: no Pi auth window opened. Check Chrome popup blocker."); } },20000);
+    Pi.authenticate(['username','payments'], function(p){ log("Incomplete payment found: "+JSON.stringify(p).slice(0,120),"gold"); }).then(function(u){ authDone=true; doLogin(u); }).catch(function(e){ authDone=true; log("→ Pi.authenticate() FAILED: "+(e&&e.message?e.message:e),"gold"); showToast("Login with Pi failed: "+(e&&e.message?e.message:e)+" — try again in Pi Browser."); });
   } else { setTimeout(function(){ doLogin(null); },500); }
 }
 
