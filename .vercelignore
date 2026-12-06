@@ -1,0 +1,6 @@
+# Media files are served from GitHub Pages (same repo), not from Vercel.
+# This keeps Vercel deployments tiny (a few MB instead of ~300 MB)
+# so the 10 GB free Deployment Storage limit is not hit.
+tracks/
+covers/
+previews/
