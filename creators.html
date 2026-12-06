@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>For Creators - Nyx Tunes</title><style>body{margin:0;background:#0f0a1e;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.7}main{max-width:760px;margin:0 auto;padding:32px 20px 60px}a{color:#c084fc}h1{font-size:30px;margin:8px 0 4px;color:#fff}h2{font-size:19px;margin:32px 0 8px;color:#fff}p,li{font-size:15px;color:#cbd5e1}.back{display:inline-block;margin-bottom:12px;color:#c084fc;text-decoration:none;font-weight:700}.lead{font-size:17px;color:#e5e7eb}.steps{display:grid;gap:12px;margin:20px 0}.step{background:#1c142f;border:1px solid #332550;border-radius:14px;padding:16px 18px}.step b{color:#fff;font-size:16px}.step p{margin:4px 0 0}.gold{color:#e8a317;font-weight:700}form{margin-top:8px}label{display:block;font-size:14px;font-weight:700;color:#fff;margin:16px 0 6px}input,textarea{width:100%;box-sizing:border-box;background:#1c142f;border:1px solid #332550;border-radius:10px;color:#f4eefc;font:inherit;font-size:15px;padding:12px 14px}input:focus,textarea:focus{outline:2px solid #8b4fc0;border-color:#8b4fc0}textarea{min-height:110px;resize:vertical}.req{color:#e8a317}.btn{display:inline-block;margin-top:22px;background:#e8a317;color:#190d2b;border:0;border-radius:999px;padding:14px 28px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}.btn:hover{filter:brightness(1.08)}#sent{display:none;margin-top:18px;background:#123524;border:1px solid #149a6c;border-radius:12px;padding:14px 16px;color:#d1fae5}footer{margin-top:44px;font-size:13px;color:#94a3b8}.fine{font-size:13px;color:#94a3b8}</style></head><body><main>
+<a class="back" href="index.html">&larr; Back to Nyx Tunes</a>
+<h1>For Creators</h1>
+<p class="lead">Nyx Tunes is opening its catalog to independent and AI artists. Get your music heard by Pioneers, and earn Pi when they listen.</p>
+
+<h2>How it works</h2>
+<div class="steps">
+<div class="step"><b>1. Apply</b><p>Fill in the form below with your artist name, Pi username, and links to your music. It takes two minutes.</p></div>
+<div class="step"><b>2. We review and publish</b><p>We listen to every application. Approved creators get an artist profile on Nyx Tunes, and their tracks join the catalog.</p></div>
+<div class="step"><b>3. You earn Pi every month</b><p><span class="gold">70% of Premium revenue goes to creators</span>, shared pro-rata by streams. Payouts are sent monthly in Pi, straight to your Pi wallet.</p></div>
+</div>
+
+<h2>What you need</h2>
+<ul>
+<li>A Pi account: your Pi username and a Pi wallet to receive payouts.</li>
+<li>Original music you own the rights to, in WAV or MP3, plus cover art.</li>
+<li>At least one public link where we can hear your music (SoundCloud, Spotify, YouTube, or similar).</li>
+</ul>
+
+<h2>Apply to join</h2>
+<p class="fine">Your application is sent to the Nyx Tunes team by email and used only to review your application. We reply within 7 days.</p>
+<form id="creatorForm">
+<label for="artist">Artist / stage name <span class="req">*</span></label>
+<input id="artist" name="artist" type="text" required maxlength="80" placeholder="NyxRune">
+<label for="piuser">Pi username <span class="req">*</span></label>
+<input id="piuser" name="piuser" type="text" required maxlength="80" placeholder="@yourpiusername">
+<label for="email">Email <span class="req">*</span></label>
+<input id="email" name="email" type="email" required maxlength="120" placeholder="you@example.com">
+<label for="links">Links to your music <span class="req">*</span></label>
+<input id="links" name="links" type="text" required maxlength="300" placeholder="SoundCloud / Spotify / YouTube links">
+<label for="about">Tell us about your music</label>
+<textarea id="about" name="about" maxlength="1000" placeholder="Your style, your story, what you want Pioneers to hear."></textarea>
+<button class="btn" type="submit">Send application</button>
+</form>
+<div id="sent">Thanks! Your email app should open with the application ready to send. If it did not open, email your application directly to devnfix@gmail.com.</div>
+
+<footer>Nyx Tunes &middot; Pi Music Streaming &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Service</a></footer>
+</main><script>
+document.getElementById('creatorForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var g = function(id){ return document.getElementById(id).value.trim(); };
+  var subject = 'Nyx Tunes Creator Application - ' + g('artist');
+  var body = 'Artist / stage name: ' + g('artist') + '\nPi username: ' + g('piuser') + '\nEmail: ' + g('email') + '\nMusic links: ' + g('links') + '\nAbout: ' + g('about');
+  window.location.href = 'mailto:devnfix@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  document.getElementById('sent').style.display = 'block';
+});
+</script></body></html>
