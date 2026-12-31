@@ -552,11 +552,11 @@ function handleOAuthCallback(){
 }
 handleOAuthCallback();
 function handleLogin(){
-  if(state.loggedIn){ showToast("You are already logged in as Pioneer."); return; }
+  if(state.loggedIn){ state.loggedIn=false; state.premium=false; document.getElementById('loginBtn').innerHTML="π &nbsp;Login with Pi"; document.getElementById('userLabel').style.display="none"; document.getElementById('userLabel').textContent=""; document.getElementById('avatar').style.display="none"; document.getElementById('premiumBanner').classList.remove('show'); var _pb=document.getElementById('planBadge'); _pb.textContent="FREE PLAN"; _pb.style.background="rgba(255,255,255,.12)"; _pb.style.color=""; renderTracks(); log("→ Logged out","gold"); showToast("Logged out. Tap Login with Pi to sign in again."); return; }
   var doLogin=function(user){
     state.loggedIn=true;
     var name=(user&&user.username)?user.username:"pioneer_nyx";
-    document.getElementById('loginBtn').textContent="✓ Logged in";
+    document.getElementById('loginBtn').textContent="Logout";
     document.getElementById('userLabel').style.display="inline"; document.getElementById('userLabel').textContent="@"+name;
     var av=document.getElementById('avatar'); av.style.display="grid"; av.textContent=name.charAt(0).toUpperCase();
     log("→ Pi.authenticate() OK — @"+name,"ok"); showToast("Welcome, @"+name+" — logged in with Pi ("+(IS_MAINNET?"Mainnet":"Testnet")+")");
