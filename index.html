@@ -473,7 +473,7 @@ audio.addEventListener("ended",function(){ nextTrack(); });
 audio.addEventListener("error",function(){ showToast("WAV failed to load, try again or check your connection."); state.playing=false; syncPlayer(); renderTracks(); });
 function stopAudio(){ try{ audio.pause(); }catch(e){} audio.removeAttribute("src"); audio.load(); clearInterval(state.timer); }
 
-var piAvailable=false;
+var piAvailable=false; var piInitPromise=null;
 
 function fmt(s){var m=Math.floor(s/60),sec=Math.floor(s%60);return m+":"+(sec<10?"0":"")+sec}
 function log(msg,cls){var el=document.getElementById('payLog');el.innerHTML+="\n"+(cls?'<span class="'+cls+'">'+msg+'</span>':msg);el.scrollTop=el.scrollHeight}
@@ -519,7 +519,7 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
 try{
   var IS_MAINNET=(location.hostname==="nyxtunes.vercel.app"||/mainnet/i.test(location.hostname)); // Mainnet lives on nyxtunes.vercel.app; Testnet on nyxtunes-testnet.vercel.app
   if(IS_MAINNET){ document.body.classList.add("mainnet"); var _ph=[["Pi Testnet • Sandbox","Pi Mainnet"],["Test build for Pi Developer Portal","Live build for Pi Developer Portal"],["No real Pi is charged in sandbox.","Real Pi is charged on Mainnet."],["Sandbox payment — uses Test-Pi only. Flow: create → approve → complete.","Mainnet payment — uses real Pi. Flow: create → approve → complete."],["Pi Testnet • Sandbox • Test-Pi only","Pi Mainnet • Real Pi"],["Premium on Testnet • Sandbox","Premium on Mainnet"],["Test build • Pi Testnet • Sandbox mode • This preview simulates Pi payments when opened outside Pi Browser. In Pi Browser it calls the real Pi SDK.","Live build • Pi Mainnet • In Pi Browser it calls the real Pi SDK."],["Premium active — all tracks unlocked on Testnet.","Premium active — all tracks unlocked on Mainnet."],["Pi Testnet","Pi Mainnet"],["Testnet","Mainnet"],["Test-Pi","Pi"]]; var _tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var _n; while(_n=_tw.nextNode()){ for(var _i=0;_i<_ph.length;_i++){ if(_n.nodeValue.indexOf(_ph[_i][0])>-1){ _n.nodeValue=_n.nodeValue.split(_ph[_i][0]).join(_ph[_i][1]); } } } log("-> Mainnet deployment detected ("+location.hostname+") — sandbox OFF, real Pi","ok"); }
-  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=IS_MAINNET?false:!isPiBrowser; Pi.init({version:"2.0",sandbox:useSandbox}); piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?(IS_MAINNET?"SDK: Ready (Pi Browser)":"SDK: Ready (Pi Browser Testnet)"):(IS_MAINNET?"SDK: Ready (Mainnet)":"SDK: Ready (sandbox)"); /* QR login (Pi Sign-in OAuth) aktif hanya di Mainnet di luar Pi Browser; di Testnet tetap nonaktif karena accounts.pinet.com menolak app Testnet. */ if(IS_MAINNET && !isPiBrowser && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){ var _q=document.getElementById("qrLoginBtn"); if(_q){ _q.style.display=""; } } log("→ Pi SDK detected — "+(isPiBrowser?(IS_MAINNET?"Pi Browser, sandbox OFF":"Pi Browser Testnet, sandbox OFF"):"sandbox init OK"),"ok"); }
+  if(window.Pi){ var isPiBrowser=/PiBrowser/i.test(navigator.userAgent); var useSandbox=IS_MAINNET?false:!isPiBrowser; document.getElementById('sdkStatus').textContent="SDK: Initializing…"; piInitPromise=Promise.resolve(Pi.init({version:"2.0",sandbox:useSandbox})).then(function(){ piAvailable=true; document.getElementById('sdkStatus').textContent=isPiBrowser?(IS_MAINNET?"SDK: Ready (Pi Browser)":"SDK: Ready (Pi Browser Testnet)"):(IS_MAINNET?"SDK: Ready (Mainnet)":"SDK: Ready (sandbox)"); log("→ Pi SDK initialized OK","ok"); }).catch(function(e){ piAvailable=false; document.getElementById('sdkStatus').textContent="SDK: Init failed"; log("→ Pi SDK init FAILED: "+(e&&e.message?e.message:e),"gold"); throw e; }); /* QR login (Pi Sign-in OAuth) aktif hanya di Mainnet di luar Pi Browser; di Testnet tetap nonaktif karena accounts.pinet.com menolak app Testnet. */ if(IS_MAINNET && !isPiBrowser && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){ var _q=document.getElementById("qrLoginBtn"); if(_q){ _q.style.display=""; } } log("→ Pi SDK detected — "+(isPiBrowser?(IS_MAINNET?"Pi Browser, sandbox OFF":"Pi Browser Testnet, sandbox OFF"):"sandbox init OK"),"ok"); }
   else { log("→ Pi SDK not found — demo mode (open in Pi Browser for real SDK)","gold"); }
 }catch(e){ log("→ SDK init note: "+e.message,"gold"); }
 
@@ -563,11 +563,14 @@ function handleLogin(){
   };
   log("→ Login tapped — Pi SDK available: "+piAvailable, "gold");
   if(!/PiBrowser/i.test(navigator.userAgent)){ var _mobi=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent); var _msg=_mobi?"Login with Pi only works inside Pi Browser. Open "+location.hostname+" in Pi Browser to log in.":"Login with Pi only works inside Pi Browser. Open this site in Pi Browser, or use Login via QR on desktop."; showToast(_msg); log("-> Login tapped outside Pi Browser — Pi.authenticate() only works in Pi Browser","gold"); return; }
-  if(piAvailable && window.Pi && Pi.authenticate){
-    log("→ Calling Pi.authenticate() — waiting for Pi auth window…","gold");
-    var authDone=false;
-    setTimeout(function(){ if(!authDone){ log("→ Pi.authenticate() TIMED OUT after 20s — no auth window opened. Check if Chrome blocked a popup, or try the sandbox Sign in with Pi first.","gold"); showToast("Login timed out: no Pi auth window opened. Check Chrome popup blocker."); } },20000);
-    Pi.authenticate(['username','payments'], function(p){ log("Incomplete payment found: "+JSON.stringify(p).slice(0,120),"gold"); }).then(function(u){ authDone=true; doLogin(u); }).catch(function(e){ authDone=true; log("→ Pi.authenticate() FAILED: "+(e&&e.message?e.message:e),"gold"); showToast("Login with Pi failed: "+(e&&e.message?e.message:e)+" — try again in Pi Browser."); });
+  if(window.Pi && Pi.authenticate){
+    log("→ Waiting for Pi SDK init, then calling Pi.authenticate()…","gold");
+    Promise.resolve(piInitPromise).then(function(){
+      log("→ Calling Pi.authenticate() — waiting for Pi auth window…","gold");
+      var authDone=false;
+      setTimeout(function(){ if(!authDone){ log("→ Pi.authenticate() TIMED OUT after 20s — no auth window opened.","gold"); showToast("Login timed out: no Pi auth window opened."); } },20000);
+      return Pi.authenticate(['username','payments'], function(p){ log("Incomplete payment found: "+JSON.stringify(p).slice(0,120),"gold"); }).then(function(u){ authDone=true; doLogin(u); }).catch(function(e){ authDone=true; log("→ Pi.authenticate() FAILED: "+(e&&e.message?e.message:e),"gold"); showToast("Login with Pi failed: "+(e&&e.message?e.message:e)+" — try again in Pi Browser."); });
+    }).catch(function(e){ log("→ Pi SDK init FAILED before authenticate: "+(e&&e.message?e.message:e),"gold"); showToast("Login with Pi failed: SDK init failed. Reload the page in Pi Browser."); });
   } else { setTimeout(function(){ doLogin(null); },500); }
 }
 
